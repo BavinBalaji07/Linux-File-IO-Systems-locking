@@ -1,4 +1,3 @@
-<img width="947" height="495" alt="Screenshot 2026-12-17 123150" src="https://github.com/user-attachments/assets/194d6ea2-c134-4e30-ade8-bc48fd5c225d" />
 # Linux-File-IO-Systems-locking
 Ex07-Linux File-IO Systems-locking
 # AIM:
