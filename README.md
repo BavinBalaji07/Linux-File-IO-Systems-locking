@@ -1,3 +1,4 @@
+<img width="947" height="495" alt="Screenshot 2026-12-17 123150" src="https://github.com/user-attachments/assets/194d6ea2-c134-4e30-ade8-bc48fd5c225d" />
 # Linux-File-IO-Systems-locking
 Ex07-Linux File-IO Systems-locking
 # AIM:
@@ -20,6 +21,45 @@ Execute the C Program for the desired output.
 # PROGRAM:
 
 ## 1.To Write a C program that illustrates files copying 
+```
+
+char block[1024];
+int in, out;
+ssize_t nread;
+
+// Open source file
+in = open(argv[1], O_RDONLY);
+if (in == -1) {
+    perror("Error opening source file");
+    exit(EXIT_FAILURE);
+}
+
+// Open destination file
+out = open(argv[2], O_WRONLY | O_CREAT | O_TRUNC, S_IRUSR | S_IWUSR);
+if (out == -1) {
+    perror("Error opening destination file");
+    close(in);
+    exit(EXIT_FAILURE);
+}
+
+// Copy contents
+while ((nread = read(in, block, sizeof(block))) > 0) {
+    if (write(out, block, nread) != nread) {
+        perror("Error writing to destination file");
+        close(in);
+        close(out);
+        exit(EXIT_FAILURE);
+    }
+}
+
+if (nread == -1) {
+    perror("Error reading source file");
+}
+
+close(in);
+close(out);
+return EXIT_SUCCESS;
+```
 
 
 
@@ -29,12 +69,60 @@ Execute the C Program for the desired output.
 
 ## 2.To Write a C program that illustrates files locking
 
+```
+
+char *file = argv[1];
+int fd;
+
+printf("Opening %s\n", file);
+
+fd = open(file, O_WRONLY);
+if (fd == -1) {
+    perror("Error opening file");
+    exit(EXIT_FAILURE);
+}
+
+// Acquire shared lock
+if (flock(fd, LOCK_SH) == -1) {
+    perror("Error acquiring shared lock");
+    close(fd);
+    exit(EXIT_FAILURE);
+}
+printf("Acquired shared lock using flock\n");
+display_lslocks();
+
+sleep(1); // Simulate waiting before upgrading
+
+// Try to upgrade to exclusive lock (non-blocking)
+if (flock(fd, LOCK_EX | LOCK_NB) == -1) {
+    perror("Error upgrading to exclusive lock");
+    flock(fd, LOCK_UN); // Release shared lock if upgrade fails
+    close(fd);
+    exit(EXIT_FAILURE);
+}
+printf("Acquired exclusive lock using flock\n");
+display_lslocks();
+
+sleep(1); // Simulate waiting before unlocking
+
+// Release lock
+if (flock(fd, LOCK_UN) == -1) {
+    perror("Error unlocking");
+    close(fd);
+    exit(EXIT_FAILURE);
+}
+printf("Unlocked\n");
+display_lslocks();
+
+close(fd);
+return 0;
+```
+
 
 
 
 ## OUTPUT
-
-
+<img width="562" height="272" alt="Screenshot 2026-12-17 123941" src="https://github.com/user-attachments/assets/96ed1c28-c200-43df-ba23-a9f6cd732800" />
 
 
 
